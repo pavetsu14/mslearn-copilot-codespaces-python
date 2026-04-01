@@ -35,3 +35,35 @@ def generate(body: Body):
     """
     string = base64.b64encode(os.urandom(64))[:body.length].decode('utf-8')
     return {'token': string}
+
+
+# Generate a Pydantic model
+class Text(BaseModel):
+    text: str
+
+# Create a FastAPI endpoint that accepts a POST request with a JSON body containing a single field called "text" and returns a checksum of the text
+@app.post('/checksum')
+def checksum(text: Text):
+    """
+    Generate a checksum of the text. Example POST request body:
+
+    {
+        "text": "Hello, World!"
+    }
+    """
+    checksum = sum(ord(c) for c in text.text) % 256
+    return {'checksum': checksum}
+
+
+# Create a FastAPI endpoint that accepts a POST request with a JSON body containing a single field called "text" and returns a last character of the text
+@app.post('/last-character')
+def last_character(text: Text):
+    """
+    Return the last character of the text. Example POST request body:
+
+    {
+        "text": "Hello again, World!"
+    }
+    """
+    last_char = text.text[-1] if text.text else ''
+    return {'last_character': last_char}
